@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MEMEwave</title>
+  <style>
+    :root{
+      --bg:#0a0010;
+      --fg:#ffffff;
+      --muted:#c9a9ffb0;
+      --a:#ff3df6;
+      --b:#00ffd2;
+      --c:#ffd800;
+      --ink:#17001f;
+    }
+    *{ box-sizing:border-box }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      color:var(--fg);
+      background:
+        radial-gradient(100vmax 100vmax at 10% -10%, rgba(255,61,246,0.16), transparent 60%),
+        radial-gradient(90vmax 90vmax at 110% 10%, rgba(0,255,210,0.12), transparent 55%),
+        radial-gradient(70vmax 70vmax at 50% 120%, rgba(255,216,0,0.10), transparent 60%),
+        linear-gradient(180deg, #13001d, var(--bg));
+      overflow-x:hidden;
+    }
+    a{ color:inherit; text-decoration:none }
+    .app{ min-height:100dvh; display:flex; flex-direction:column }
+
+    /* NAV */
+    .nav{
+      position:sticky; top:0; z-index:10;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,61,246,0.12) 0 14px, rgba(0,255,210,0.12) 14px 28px),
+        linear-gradient(180deg, #1b002a, #0d0015);
+      border-bottom:4px double var(--c);
+      box-shadow: 0 6px 0 #00000066 inset, 0 6px 0 #00000033;
+    }
+    .nav-inner{
+      max-width:1200px; margin:0 auto; padding:10px 14px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .logo{
+      font-weight:1000; letter-spacing:0.5px;
+      display:flex; align-items:center; gap:10px; font-size: clamp(16px, 2.6vw, 22px);
+      transform: rotate(-2deg);
+      text-shadow: 2px 2px 0 #000, -2px -2px 0 #000;
+    }
+    .logo-badge{
+      width:28px; height:28px; border-radius:50%;
+      background:
+        conic-gradient(from 0deg, var(--a), var(--b), var(--c), var(--a));
+      border:3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--c);
+      animation: spin 5s linear infinite;
+    }
+    @keyframes spin{ to{ transform:rotate(360deg) } }
+    .nav-actions{ display:flex; gap:8px; flex-wrap:wrap }
+
+    /* BUTTONS */
+    .btn, .btn-link{
+      --h: 42px;
+      appearance:none; border:3px solid var(--ink); height:var(--h);
+      padding: 0 14px; border-radius:14px; font-weight:900; cursor:pointer;
+      color:var(--ink); background:var(--c);
+      box-shadow: 4px 4px 0 #000;
+      transform: rotate(calc(var(--rot,0)*1deg));
+      transition: transform .05s, filter .1s;
+    }
+    .btn:hover{ filter:brightness(1.08) saturate(130%) }
+    .btn:active{ transform: translateY(2px) rotate(calc(var(--rot,0)*1deg)) }
+    .btn.alt{ background:var(--b) }
+    .btn.warn{ background:var(--a) }
+    .btn-link{
+      display:inline-flex; align-items:center; gap:8px; height:auto; padding:6px 10px;
+      background:#0000; color:#fff; border-color:var(--c);
+      text-decoration:none; box-shadow: 3px 3px 0 var(--a);
+    }
+    .btn-link.alt{ border-color:var(--b) }
+
+    /* MARQUEE */
+    .marquee{
+      --speed: 11s;
+      overflow: hidden; border-top:3px dashed var(--a); border-bottom:3px dashed var(--b);
+      background:
+        repeating-linear-gradient(90deg, rgba(255,216,0,0.08) 0 24px, rgba(0,255,210,0.08) 24px 48px);
+    }
+    .marquee-track{ display:flex; gap: 18px; padding: 8px 0; will-change: transform; animation: roll var(--speed) linear infinite }
+    @keyframes roll{ 0%{ transform: translateX(0) } 100%{ transform: translateX(-50%) } }
+    .meme-chip{
+      font-size:13px; border:3px solid var(--c); background:#17001f; padding: 8px 12px; border-radius: 999px; color:#fff;
+      display:inline-flex; align-items:center; gap:8px; box-shadow: 3px 3px 0 var(--a);
+      transform: rotate(calc(var(--spin,0)*1deg));
+    }
+    .meme-chip .dot{width:10px;height:10px;border-radius:50%;background:radial-gradient(var(--c),var(--a))}
+
+    /* HERO */
+    .hero{ padding: 24px 16px 6px }
+    .hero-inner{ max-width:1200px; margin:0 auto }
+    .title{
+      font-weight:1000; font-size: clamp(26px, 6.2vw, 62px);
+      margin:8px 0 6px; line-height:0.95;
+      background: linear-gradient(90deg, var(--c), #fff, var(--b));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      text-shadow: 2px 2px 0 #000;
+      transform: rotate(-1.2deg);
+    }
+    .subtitle{
+      margin:0 0 14px; color:var(--muted);
+      font-size: clamp(13px, 2.2vw, 18px);
+    }
+    .absurd-meter{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-weight:900;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,61,246,0.10) 0 10px, rgba(0,255,210,0.10) 10px 20px);
+      border:3px solid var(--c); padding:10px; border-radius:14px; width:fit-content;
+      transform: rotate(0.8deg);
+    }
+    .meter{
+      --p: 20%;
+      width:230px; height:16px; border:3px solid var(--ink);
+      border-radius:999px; background:#0d0015; position:relative; overflow:hidden;
+      box-shadow: inset 0 0 0 3px var(--c);
+    }
+    .meter::before{
+      content:""; position:absolute; inset:0; width:var(--p); background:
+        linear-gradient(90deg, var(--a), var(--b), var(--c));
+      animation: wob 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes wob{
+      from{ filter:hue-rotate(0deg) }
+      to{ filter:hue-rotate(60deg) }
+    }
+
+    /* TERMINAL/VISUAL */
+    .meme-visual{ margin:18px 0 8px; }
+    .tab{
+      display:inline-block; background:var(--c); color:var(--ink); border:3px solid var(--ink);
+      border-bottom:none; padding:6px 10px; border-radius:10px 10px 0 0; font-weight:1000; transform: rotate(-2deg);
+    }
+    .terminal{
+      position:relative;
+      border:3px solid var(--ink); border-radius: 0 12px 12px 12px; overflow:hidden;
+      background:
+        radial-gradient(120px 60px at 80% -10%, rgba(0,255,210,0.25), transparent 60%),
+        linear-gradient(180deg, #0c0014, #180028);
+      box-shadow: 8px 8px 0 var(--c);
+    }
+    .terminal::before{
+      content:""; position:absolute; inset:0; background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 4px);
+      mix-blend-mode: overlay; pointer-events:none;
+    }
+    .terminal-output{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      min-height:160px; padding:14px; white-space:pre-wrap;
+    }
+    .cursor{
+      display:inline-block; width:10px; height:1.1em; background:#42ffdb; vertical-align:bottom; margin-left:3px;
+      box-shadow: 0 0 8px #42ffdb;
+      animation: blink .8s steps(1) infinite;
+    }
+    @keyframes blink{ 50%{ opacity:0 } }
+    .sticker{
+      position:absolute; right:10px; bottom:-18px; transform: rotate(-7deg);
+      background:var(--a); color:var(--ink); font-weight:1000; padding: 6px 10px; border-radius: 10px;
+      border:3px solid var(--ink); box-shadow: 4px 4px 0 var(--c); font-size: 12px;
+    }
+
+    /* PLAYGROUND */
+    .playground{ padding: 12px 16px 24px }
+    .playground-inner{ max-width:1200px; margin:0 auto; display:grid; grid-template-columns: repeat(12, 1fr); gap: 14px }
+    @media (max-width: 900px){ .playground-inner{ grid-template-columns: 1fr } }
+    .io{
+      grid-column: span 6; background:#12001e; border:4px dashed var(--b); border-radius:16px; padding:14px; position:relative; overflow:hidden;
+      box-shadow: 6px 6px 0 var(--c);
+      transform: rotate(calc(var(--rot,0)*1deg));
+    }
+    .label{
+      font-weight:1000; font-size:14px; margin-bottom:8px; color:#fff; display:inline-block;
+      background:var(--a); color:var(--ink); padding:4px 8px; border-radius:10px; border:3px solid var(--ink);
+      transform: rotate(-3deg);
+    }
+    .textarea{
+      width:100%; min-height:90px; resize:vertical; border:3px solid var(--ink); border-radius:12px; padding:10px; background:#0c0016; color:#fff;
+      box-shadow: inset 0 0 0 3px var(--c);
+      font-family: inherit;
+    }
+    .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px }
+    .select, .small{
+      height:40px; border:3px solid var(--ink); border-radius:12px; padding:0 10px; background:#0c0016; color:#fff;
+      box-shadow: 3px 3px 0 #000;
+    }
+    .generate{ --rot:1.5 }
+    .out{
+      margin-top:8px; background:#0b0013; border:3px solid var(--ink); border-radius:12px; padding:10px; min-height:60px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+    }
+
+    /* SOUNDBOARD */
+    .soundboard{
+      display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;
+    }
+    .pad{
+      height:72px; border:3px solid var(--ink); border-radius:14px; background:
+        linear-gradient(180deg, #2e014a, #150024);
+      color:#fff; font-weight:1000; display:flex; align-items:center; justify-content:center;
+      box-shadow: 4px 4px 0 var(--c);
+      text-transform: uppercase; letter-spacing:1px; user-select:none; cursor:pointer;
+      text-shadow: 2px 2px 0 #000;
+      transform: rotate(calc(var(--r,0)*1deg));
+    }
+    .pad:hover{ filter: brightness(1.08) saturate(140%) }
+    .pad:active{ transform: translateY(2px) rotate(calc(var(--r,0)*1deg)) }
+    .pad span{ pointer-events:none }
+
+    /* FEATURES */
+    .features{ padding: 10px 16px 30px }
+    .features-inner{ max-width:1200px; margin:0 auto }
+    .section-title{
+      font-weight: 1000; font-size: clamp(20px, 3.8vw, 34px); margin: 10px 0 16px;
+      transform: rotate(-1.5deg); background:var(--c); color:var(--ink); display:inline-block; padding:4px 10px; border:3px solid var(--a); border-radius:10px;
+    }
+    .grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap: 12px }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr } }
+    .card{
+      grid-column: span 4; background:#12001e; border:4px dashed var(--b); border-radius:16px; padding:14px; position:relative; overflow:hidden;
+      box-shadow: 6px 6px 0 var(--c);
+      transform: rotate(calc(var(--rot,0)*1deg));
+    }
+    .card:nth-child(1){ grid-column: span 6; --rot:-1.5 }
+    .card:nth-child(2){ grid-column: span 6; --rot:1.2 }
+    .card h3{ margin:0 0 6px; font-size:16px; letter-spacing:0.2px }
+    .card p{ margin:0; font-size:13px; color:var(--muted); max-width: 56ch }
+    .badge{
+      position:absolute; top:8px; right:8px; font-size:11px; color:var(--ink); background:var(--b); padding: 4px 8px; border-radius: 999px; font-weight: 1000;
+      border:2px solid var(--ink); transform: rotate(8deg);
+    }
+
+    /* FOOTER */
+    .footer{
+      margin-top:auto; padding: 20px 16px 30px;
+      border-top: 4px double var(--c);
+      background:
+        repeating-linear-gradient(45deg, rgba(0,255,210,0.08) 0 14px, rgba(255,61,246,0.08) 14px 28px),
+        linear-gradient(180deg, #0a0010, #12001e);
+    }
+    .footer-inner{ max-width: 1200px; margin: 0 auto; display:flex; gap: 16px; justify-content: space-between; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 13px }
+
+    /* FLOATERS */
+    .floaters{ pointer-events:none; position:fixed; inset:0; overflow:hidden; z-index:0 }
+    .blob{
+      position:absolute; width:120px; height:120px; border-radius:50%;
+      filter: blur(2px) saturate(180%);
+      mix-blend-mode: screen; opacity:0.5; animation: drift 14s infinite ease-in-out;
+      outline: 6px dotted rgba(255,255,255,0.15); outline-offset: -10px;
+    }
+    @keyframes drift{
+      0%{ transform: translate(0,0) rotate(0deg) scale(1) }
+      50%{ transform: translate(30px,-40px) rotate(180deg) scale(1.2) }
+      100%{ transform: translate(0,0) rotate(360deg) scale(1) }
+    }
+
+    /* GLOBAL ABSURD DECOR */
+    .wiggle{
+      animation: wig 1s infinite;
+    }
+    @keyframes wig{
+      0%{ transform: rotate(-1deg) translateY(0) }
+      50%{ transform: rotate(2deg) translateY(-2px) }
+      100%{ transform: rotate(-1deg) translateY(0) }
+    }
+
+    /* CTA */
+    .cta-wrap{
+      margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      transform: rotate(-0.6deg);
+    }
+    .cta{
+      display:inline-flex; align-items:center; gap:10px; padding:10px 16px; height:auto;
+      font-size:16px; background:linear-gradient(90deg, var(--b), var(--c));
+      color:var(--ink); border:3px solid var(--ink); border-radius:14px; font-weight:1000;
+      box-shadow: 6px 6px 0 #000; text-decoration:none;
+    }
+    .cta small{ font-size:12px; color:#000; opacity:0.7 }
+    .ghost-link{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:12px;
+      border:2px dashed var(--b); color:#fff; background:#00000022; font-weight:800;
+    }
+  </style>
+  <script type="importmap">
+    { "imports": {} }
+  </script>
+</head>
+<body>
+  <div class="floaters" aria-hidden="true" id="floaters"></div>
+
+  <div class="app">
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="logo" aria-label="memewave" href="https://www.ai-wave.co/" target="_blank" rel="noopener">
+          <div class="logo-badge" aria-hidden="true"></div>
+          MEMEwave.exe
+        </a>
+        <div class="nav-actions">
+          <button class="btn alt" id="btn-invoke" type="button">Invoke Chaos</button>
+          <button class="btn warn" id="btn-acabala" type="button">acabala</button>
+          <a class="btn-link alt" id="btn-save" href="#" role="button">Save Meme</a>
+          <a class="btn-link" href="https://www.ai-wave.co/" target="_blank" rel="noopener">AI-Wave</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="marquee" aria-label="meme-tags">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <main>
+      <section class="hero">
+        <div class="hero-inner">
+          <h1 class="title">Broadcast absurdity. One meme at a time.</h1>
+          <p class="subtitle">Type nonsense. Synthesize vibes. Ship chaos. Repeat.</p>
+          <div class="absurd-meter">
+            <span>Absurdity:</span>
+            <div class="meter" id="meter" aria-label="absurd-meter"></div>
+            <button class="btn" id="btn-boost" type="button">Boost</button>
+          </div>
+
+          <div class="cta-wrap">
+            <a class="cta" href="https://www.ai-wave.co/" target="_blank" rel="noopener">
+              Launch AI-Wave
+              <small>Go now</small>
+            </a>
+            <a class="ghost-link" href="https://www.ai-wave.co/" target="_blank" rel="noopener">Explore more</a>
+          </div>
+
+          <div class="meme-visual">
+            <span class="tab">terminal.out</span>
+            <div class="terminal">
+              <div class="terminal-output" id="terminal"></div>
+              <div class="sticker">No external assets. 100% procedural.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="playground">
+        <div class="playground-inner">
+          <div class="io" style="--rot:-1.2">
+            <span class="label">Prompt</span>
+            <textarea class="textarea" id="prompt" placeholder="Describe the meme you want..."></textarea>
+            <div class="row">
+              <select class="select" id="style">
+                <option value="glitch">Glitch</option>
+                <option value="pop">Pop</option>
+                <option value="vapor">Vapor</option>
+                <option value="ascii">ASCII</option>
+              </select>
+              <input class="small" id="seed" type="number" placeholder="seed" />
+              <button class="btn generate" id="generate" type="button">Generate</button>
+            </div>
+            <div class="out" id="out"></div>
+          </div>
+
+          <div class="io" style="--rot:1.2">
+            <span class="label">Soundboard</span>
+            <div class="soundboard" id="soundboard"></div>
+            <div class="row">
+              <button class="btn alt" id="btn-seq" type="button">Sequence</button>
+              <button class="btn" id="btn-stop" type="button">Stop</button>
+              <a class="btn-link alt" href="https://www.ai-wave.co/" target="_blank" rel="noopener">More stuff</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="features">
+        <div class="features-inner">
+          <h2 class="section-title">Why this exists</h2>
+          <div class="grid">
+            <div class="card" style="--rot:-0.8">
+              <span class="badge">Procedural</span>
+              <h3>Zero external assets</h3>
+              <p>Images, audio, and visuals are synthesized on-the-fly using canvas, noise, and WebAudio.</p>
+            </div>
+            <div class="card" style="--rot:0.8">
+              <span class="badge">Local</span>
+              <h3>Runs offline</h3>
+              <p>No requests, no trackers, no problems. Pure client-side chaos.</p>
+            </div>
+            <div class="card" style="--rot:-1.2">
+              <span class="badge">Absurd</span>
+              <h3>acabala mode</h3>
+              <p>A secret incantation amplifies the meme reactor and bends the UI with waviness.</p>
+              <a class="btn-link" href="https://www.ai-wave.co/" target="_blank" rel="noopener" style="margin-top:10px; display:inline-flex;">Discover more</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>© MEMEwave — handcrafted nonsense</span>
+        <span id="status">Ready.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    // Utility RNG with seed
+    class RNG{
+      constructor(seed=Date.now()%2147483647){ this._s = seed || 1 }
+      next(){ return this._s = this._s * 48271 % 2147483647 }
+      float(){ return (this.next()-1)/2147483646 }
+      int(n){ return Math.floor(this.float()*n) }
+      choice(arr){ return arr[this.int(arr.length)] }
+    }
+
+    // Marquee content
+    const tags = [
+      "✨ chaos", "🌀 vibes", "💾 offline", "🎚️ crunchy", "🧪 procedural", "🧠 weirdcore",
+      "🌈 vapor", "🧊 glitch", "🥤 pop", "🧱 ascii", "📟 retro", "💡 low-poly", "🔊 bleep", "🔁 loop"
+    ];
+    const marqueeTrack = document.getElementById('marqueeTrack');
+    function buildMarquee(){
+      marqueeTrack.innerHTML = '';
+      const items = [...tags, ...tags];
+      items.forEach((t,i)=>{
+        const chip = document.createElement('span');
+        chip.className = 'meme-chip';
+        chip.style.setProperty('--spin', (i%2?3:-3));
+        chip.innerHTML = '<span class="dot"></span>'+t;
+        chip.addEventListener('click', ()=> window.open('https://www.ai-wave.co/', '_blank'));
+        marqueeTrack.appendChild(chip);
+      });
+    }
+    buildMarquee();
+
+    // Terminal typing
+    const terminal = document.getElementById('terminal');
+    function typeLines(lines, speed=16){
+      terminal.innerHTML = '';
+      const cursor = '<span class="cursor"></span>';
+      let li = 0, col = 0;
+      function step(){
+        if(li>=lines.length){ terminal.innerHTML += '\n' + cursor; return; }
+        const line = lines[li];
+        if(col <= line.length){
+          terminal.innerHTML = lines.slice(0,li).join('\n') + (li?'\n':'') + line.slice(0,col) + cursor;
+          col++;
+          requestAnimationFrame(()=>setTimeout(step, speed));
+        }else{
+          li++; col = 0;
+          requestAnimationFrame(()=>setTimeout(step, 180));
+        }
+      }
+      step();
+    }
+    typeLines([
+      'memewave> booting renderer...',
+      'memewave> loading shaders: [glitch.vrt, vapor.frg, ascii.sim]',
+      'memewave> ready. type "acabala" to uncap the weird.'
+    ], 12);
+
+    // Absurd meter
+    const meter = document.getElementById('meter');
+    let meterP = 22;
+    function setMeter(p){
+      meterP = Math.max(0, Math.min(100, p));
+      meter.style.setProperty('--p', meterP + '%');
+    }
+    setMeter(meterP);
+    document.getElementById('btn-boost').addEventListener('click', ()=>{
+      setMeter(meterP + 7 + Math.random()*10);
+      pulseFloaters();
+    });
+
+    // Playground: meme text generator (procedural)
+    const promptEl = document.getElementById('prompt');
+    const styleEl = document.getElementById('style');
+    const seedEl = document.getElementById('seed');
+    const outEl = document.getElementById('out');
+    function generateMeme(){
+      const seed = parseInt(seedEl.value) || Math.floor(Math.random()*1e9);
+      seedEl.value = seed;
+      const rng = new RNG(seed);
+      const style = styleEl.value;
+      const subject = promptEl.value.trim() || "a confused toaster achieving sentience";
+      const openers = ["Behold", "Witness", "Observe", "Lo and behold", "Uploading"];
+      const verbs = ["collides with", "transcends", "hacks", "overclocks", "side-eyes"];
+      const objs = ["the timeline", "late-stage reality", "404 vibes", "the mainframe", "the vibe engine"];
+      const endings = ["and it's beautiful.", "no notes.", "10/10 would meme again.", "send help.", "we ride at dawn."];
+      const line1 = rng.choice(openers) + " " + subject + " " + rng.choice(verbs) + " " + rng.choice(objs) + ".";
+      const line2 = "["+style.toUpperCase()+"] seed="+seed+" • saturation="+(40+Math.floor(rng.float()*60))+"% • wobble="+(1+Math.floor(rng.float()*8));
+      const hashtags = Array.from({length:3},()=>"#"+rng.choice(["acabala","memewave","weirdcore","offline","procedural","glitch","vapor","pop","ascii"])).join(' ');
+      outEl.textContent = line1 + "\n" + line2 + "\n" + hashtags;
+
+      renderCanvasPreview(style, seed, subject);
+
+      typeLines([
+        'memewave> parsing prompt…',
+        'memewave> style='+style+' seed='+seed,
+        'memewave> synthesizing layers…',
+        'memewave> done. ship it.'
+      ], 10);
+      setMeter(meterP + 5);
+    }
+    document.getElementById('generate').addEventListener('click', generateMeme);
+
+    // Procedural image (canvas) generator
+    function renderCanvasPreview(style, seed, label){
+      let c = document.getElementById('preview');
+      if(!c){
+        c = document.createElement('canvas');
+        c.id = 'preview';
+        c.width = 720; c.height = 360;
+        c.style.display='block';
+        c.style.width='100%';
+        c.style.marginTop='8px';
+        c.style.border='3px solid var(--ink)';
+        c.style.borderRadius='12px';
+        c.style.boxShadow='inset 0 0 0 3px var(--c)';
+        outEl.appendChild(c);
+      }
+      const ctx = c.getContext('2d');
+      const rng = new RNG(seed);
+
+      // background gradient
+      const g = ctx.createLinearGradient(0,0,c.width,c.height);
+      const colors = {
+        glitch: ['#1a0026','#3a0c6e','#ff3df6'],
+        pop: ['#26000c','#ff5582','#ffd800'],
+        vapor: ['#0a1a26','#00ffd2','#b39cff'],
+        ascii: ['#0b0013','#1c0030','#ffd800']
+      }[style] || ['#0a0010','#12001e','#00ffd2'];
+      g.addColorStop(0, colors[0]);
+      g.addColorStop(0.6, colors[1]);
+      g.addColorStop(1, colors[2]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,c.width,c.height);
+
+      // noise blobs
+      for(let i=0;i<90;i++){
+        const x=rng.float()*c.width, y=rng.float()*c.height;
+        const r=10+rng.float()*80;
+        const hue = Math.floor(rng.float()*360);
+        ctx.beginPath();
+        ctx.arc(x,y,r,0,Math.PI*2);
+        ctx.fillStyle = `hsla(${hue},80%,60%,${style==='ascii'?0.08:0.18})`;
+        ctx.fill();
+      }
+
+      // style-specific overlay
+      if(style==='glitch'){
+        for(let i=0;i<12;i++){
+          const y = rng.int(c.height);
+          const h = 2+rng.int(8);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = ['#ff00aa88','#00ffee66','#ffff0055'][i%3];
+          ctx.fillRect(rng.int(c.width/2), y, rng.int(c.width/2), h);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      }else if(style==='vapor'){
+        ctx.strokeStyle = '#00ffd244';
+        ctx.lineWidth = 1;
+        for(let x=0;x<c.width;x+=24){
+          ctx.beginPath(); ctx.moveTo(x, c.height); ctx.lineTo(x+80, 0); ctx.stroke();
+        }
+      }else if(style==='ascii'){
+        const chars = " .:-=+*#%@";
+        ctx.font = '12px monospace';
+        ctx.fillStyle = '#ffffffcc';
+        for(let y=12;y<c.height;y+=12){
+          for(let x=6;x<c.width;x+=8){
+            const v = rng.float();
+            const ch = chars[Math.min(chars.length-1, Math.floor(v*chars.length))];
+            ctx.fillText(ch, x, y);
+          }
+        }
+      }else if(style==='pop'){
+        ctx.globalAlpha = 0.35;
+        for(let y=0;y<c.height;y+=14){
+          for(let x=0;x<c.width;x+=14){
+            ctx.beginPath(); ctx.arc(x,y, rng.int(4)+2, 0, Math.PI*2); ctx.fillStyle='#000'; ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // label ribbon
+      ctx.save();
+      ctx.translate(c.width-10, c.height-10);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = '#ffd800';
+      ctx.strokeStyle = '#17001f';
+      ctx.lineWidth = 6;
+      ctx.fillRect(-240,-40,220,36);
+      ctx.strokeRect(-240,-40,220,36);
+      ctx.fillStyle = '#17001f';
+      ctx.font = 'bold 16px system-ui, sans-serif';
+      ctx.fillText((label||'').slice(0,26).toUpperCase() || 'PROCEDURAL MEME', -230,-17);
+      ctx.restore();
+    }
+
+    // Soundboard: procedural tones with WebAudio
+    const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq=440, dur=0.2, type='square'){
+      const t0 = ctxAudio.currentTime;
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.3, t0+0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+      osc.connect(gain).connect(ctxAudio.destination);
+      osc.start(t0); osc.stop(t0+dur+0.02);
+    }
+    const pads = [
+      { label:'boop',  f: 330, type:'sine', r:-2 },
+      { label:'bip',   f: 440, type:'square', r:2 },
+      { label:'zap',   f: 660, type:'sawtooth', r:-1 },
+      { label:'doom',  f: 110, type:'triangle', r:1 },
+      { label:'bling', f: 784, type:'square', r:-3 },
+      { label:'tick',  f: 880, type:'triangle', r:3 },
+      { label:'whoa',  f: 250, type:'sawtooth', r:1.5 },
+      { label:'yay',   f: 520, type:'sine', r:-1.5 },
+    ];
+    const soundboard = document.getElementById('soundboard');
+    pads.forEach((p,i)=>{
+      const b = document.createElement('button');
+      b.className = 'pad'; b.style.setProperty('--r', p.r);
+      b.innerHTML = '<span>'+p.label+'</span>';
+      b.addEventListener('click', ()=>{
+        ctxAudio.resume();
+        beep(p.f, 0.18+(i%3)*0.04, p.type);
+        nudgeStatus('Played: '+p.label);
+      });
+      soundboard.appendChild(b);
+    });
+
+    let seqTimer = null;
+    document.getElementById('btn-seq').addEventListener('click', ()=>{
+      if(seqTimer) return;
+      let i=0;
+      seqTimer = setInterval(()=>{
+        const p = pads[i%pads.length];
+        beep(p.f*(1+(i%5)*0.02), 0.14, p.type);
+        i++;
+      }, 160);
+      nudgeStatus('Sequencing…');
+    });
+    document.getElementById('btn-stop').addEventListener('click', ()=>{
+      if(seqTimer){ clearInterval(seqTimer); seqTimer=null; nudgeStatus('Stopped.'); }
+    });
+
+    // Floaters: colorful blobs
+    const floaters = document.getElementById('floaters');
+    function spawnBlobs(n=8){
+      floaters.innerHTML='';
+      for(let i=0;i<n;i++){
+        const b = document.createElement('div');
+        b.className='blob';
+        b.style.left = (Math.random()*100)+'vw';
+        b.style.top = (Math.random()*100)+'vh';
+        b.style.background = `radial-gradient(circle at 30% 30%, rgba(255,61,246,0.6), rgba(0,255,210,0.3))`;
+        b.style.animationDuration = (10+Math.random()*10)+'s';
+        b.style.animationDelay = (-Math.random()*10)+'s';
+        floaters.appendChild(b);
+      }
+    }
+    spawnBlobs();
+
+    function pulseFloaters(){
+      [...floaters.children].forEach((b,i)=>{
+        b.style.transform = 'scale(1.2)';
+        setTimeout(()=> b.style.transform='', 160);
+      });
+    }
+
+    // Save meme: export current canvas as data URL for local download
+    const saveBtn = document.getElementById('btn-save');
+    saveBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const canvas = document.getElementById('preview');
+      if(!canvas){ nudgeStatus('Nothing to save yet.'); return; }
+      const a = document.createElement('a');
+      a.download = 'memewave_'+Date.now()+'.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      nudgeStatus('Saved PNG locally.');
+    });
+
+    // Invoke Chaos
+    document.getElementById('btn-invoke').addEventListener('click', ()=>{
+      typeLines([
+        'invoking chaos…',
+        're-routing entropy channels…',
+        'warming meme reactor…',
+        'mainframe: shimmering.',
+        'ready.'
+      ], 9);
+      setMeter(meterP + 12);
+      pulseFloaters();
+    });
+
+    // ACABALA MODE
+    let acabalaOn = false;
+    const statusEl = document.getElementById('status');
+    function nudgeStatus(s){ statusEl.textContent = s; }
+    function toggleAcabala(force){
+      acabalaOn = force ?? !acabalaOn;
+      document.documentElement.style.setProperty('--bg', acabalaOn ? '#04000a' : '#0a0010');
+      document.body.classList.toggle('wiggle', acabalaOn);
+      document.querySelector('.marquee').style.setProperty('--speed', acabalaOn ? '6s' : '11s');
+      spawnBlobs(acabalaOn ? 14 : 8);
+      nudgeStatus(acabalaOn ? 'ACABALA: engaged.' : 'ACABALA: disengaged.');
+      setMeter(acabalaOn ? 88 : 28);
+      if(acabalaOn){
+        typeLines([
+          '>>> ACABALA MODE <<<',
+          'entropy unlocked. ui bending permitted.',
+          'capsule: overdrive. have fun.'
+        ], 8);
+      }
+    }
+    document.getElementById('btn-acabala').addEventListener('click', ()=>toggleAcabala());
+
+    // Keyboard easter egg: typing "acabala" anywhere toggles mode
+    let keyBuf = '';
+    window.addEventListener('keydown', (e)=>{
+      const k = e.key.length===1 ? e.key.toLowerCase() : '';
+      if(!k) return;
+      keyBuf = (keyBuf + k).slice(-7);
+      if(keyBuf.endsWith('acabala')){
+        toggleAcabala();
+        keyBuf = '';
+      }
+    });
+
+    // First render preview
+    renderCanvasPreview('glitch', 1337, 'HELLO WORLD');
+  </script>
+</body>
+</html>
